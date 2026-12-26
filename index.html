@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
   <title>PoupaMais — Controle Financeiro</title>
   <link rel="manifest" href="./manifest.json" />
@@ -21,12 +21,14 @@
     }
 
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: #000000;
       color: var(--text);
-      padding-bottom: 78px;
+    }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
     }
 
     header {
@@ -35,7 +37,7 @@
       z-index: 20;
       background: #000000;
       border-bottom: 1px solid var(--border);
-      padding: 13px 16px;
+      padding: calc(13px + env(safe-area-inset-top)) 16px 13px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -103,6 +105,23 @@
     .text-green { color: var(--accent-2); }
     .text-red { color: var(--danger); }
 
+    .meta-edit {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .meta-edit input {
+      width: 150px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
     .progress-wrap {
       width: 100%;
       height: 8px;
@@ -126,7 +145,7 @@
       .charts-grid { grid-template-columns: 1.15fr 0.85fr; }
     }
 
-    .chart-box { position: relative; height: 250px; }
+    .chart-box { position: relative; height: 260px; }
 
     form.form-grid {
       display: grid;
@@ -218,7 +237,7 @@
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     }
 
     .nav-btn {
@@ -256,7 +275,7 @@
   <header>
     <div class="brand">
       <h1>PoupaMais</h1>
-      <small>Controle Financeiro &amp; Meta R$ 50.000</small>
+      <small id="headerSub">Controle Financeiro &amp; Meta R$ 50.000</small>
     </div>
     <div class="header-actions">
       <span class="pill" id="statusMes">Aberto</span>
@@ -308,6 +327,14 @@
           <div class="progress-bar" id="metaBarra" style="width:0%"></div>
         </div>
         <small id="metaRestante" style="color:var(--muted);">Faltam R$ 50.000,00</small>
+
+        <div class="meta-edit">
+          <label style="display:flex; align-items:center; gap:6px; margin:0;">
+            <span>Nova meta (R$):</span>
+            <input type="number" id="metaInput" min="1" step="100" value="50000" />
+          </label>
+          <button class="btn-ghost" type="button" onclick="salvarMeta()">Salvar Meta</button>
+        </div>
       </div>
 
       <div class="charts-grid">
@@ -432,7 +459,7 @@
   </nav>
 
   <script>
-    const META_VALOR = 50000;
+    const META_KEY = 'poupamais_meta_v1';
     const CORES_CATEGORIAS = {
       'Moradia': '#10b981',
       'Supermercado': '#34d399',
@@ -447,6 +474,13 @@
 
     const STORAGE_KEY = 'poupamais_v2_state';
     const BANCOS_KEY = 'poupamais_bancos_v1';
+
+    function carregarMeta() {
+      const saved = parseFloat(localStorage.getItem(META_KEY));
+      return Number.isFinite(saved) && saved > 0 ? saved : 50000;
+    }
+
+    let metaValor = carregarMeta();
 
     function chaveMesAtual() {
       const d = new Date();
@@ -477,8 +511,17 @@
     let pieChart = null;
 
     function salvarTudo() {
+      localStorage.setItem(META_KEY, String(metaValor));
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       localStorage.setItem(BANCOS_KEY, JSON.stringify(bancos));
+    }
+
+    function salvarMeta() {
+      const val = parseFloat(document.getElementById('metaInput').value);
+      if (!Number.isFinite(val) || val <= 0) return;
+      metaValor = val;
+      salvarTudo();
+      renderMeta();
     }
 
     function formatBRL(v) {
@@ -607,10 +650,13 @@
       }, 0);
 
       const guardado = totalBancos > 0 ? totalBancos : acumuladoTx;
-      const pct = Math.min(100, (guardado / META_VALOR) * 100);
-      const restante = Math.max(0, META_VALOR - guardado);
+      const pct = Math.min(100, (guardado / metaValor) * 100);
+      const restante = Math.max(0, metaValor - guardado);
 
-      document.getElementById('metaTexto').textContent = `Guardado: ${formatBRL(guardado)} / ${formatBRL(META_VALOR)}`;
+      document.getElementById('headerSub').textContent =
+        `Controle Financeiro & Meta ${metaValor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}`;
+      document.getElementById('metaInput').value = metaValor;
+      document.getElementById('metaTexto').textContent = `Guardado: ${formatBRL(guardado)} / ${formatBRL(metaValor)}`;
       document.getElementById('metaPct').textContent = `${pct.toFixed(1)}%`;
       document.getElementById('metaBarra').style.width = `${pct}%`;
       document.getElementById('metaRestante').textContent = `Faltam ${formatBRL(restante)}`;
@@ -666,25 +712,39 @@
       });
 
       const cats = Object.entries(resumo.porCategoria);
-      const totalCat = cats.reduce((a, [, v]) => a + v, 0) || 1;
+      const totalCat = cats.reduce((a, [, v]) => a + v, 0);
       const pieCtx = document.getElementById('pieChart').getContext('2d');
       if (pieChart) pieChart.destroy();
 
+      const hasData = cats.length > 0 && totalCat > 0;
       pieChart = new Chart(pieCtx, {
-        type: 'pie',
+        type: 'doughnut',
         data: {
-          labels: cats.map(([k, v]) => `${k} (${((v / totalCat) * 100).toFixed(1)}%)`),
+          labels: hasData
+            ? cats.map(([k, v]) => `${k} (${((v / totalCat) * 100).toFixed(1)}%)`)
+            : ['Sem gastos no mês'],
           datasets: [{
-            data: cats.map(([, v]) => v),
-            backgroundColor: cats.map(([k]) => CORES_CATEGORIAS[k] || '#94a3b8')
+            data: hasData ? cats.map(([, v]) => v) : [1],
+            backgroundColor: hasData
+              ? cats.map(([k]) => CORES_CATEGORIAS[k] || '#94a3b8')
+              : ['#1e2327'],
+            borderColor: '#090b0c',
+            borderWidth: 2
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          cutout: '58%',
           plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#cbd5e1', boxWidth: 12, padding: 10 }
+            },
             tooltip: {
-              callbacks: { label: (ctx) => `${ctx.label}: ${formatBRL(ctx.raw)}` }
+              callbacks: {
+                label: (ctx) => hasData ? `${ctx.label}: ${formatBRL(ctx.raw)}` : 'Sem gastos registrados'
+              }
             }
           }
         }
@@ -754,7 +814,7 @@
     }
 
     function exportarJSON() {
-      const blob = new Blob([JSON.stringify({ state, bancos }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ metaValor, state, bancos }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
