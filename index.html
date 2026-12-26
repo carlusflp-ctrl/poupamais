@@ -263,12 +263,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       padding: 10px 12px;
       border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       font-size: 0.88rem;
     }
+    .archive-actions { display: flex; align-items: center; gap: 10px; }
   </style>
 </head>
 <body>
@@ -368,6 +370,7 @@
               <option value="Supermercado">Supermercado</option>
               <option value="Delivery">Delivery</option>
               <option value="Combustível">Combustível</option>
+              <option value="Cartão">Cartão</option>
               <option value="Saúde">Saúde</option>
               <option value="Lazer">Lazer</option>
               <option value="Investimentos">Investimentos</option>
@@ -465,6 +468,7 @@
       'Supermercado': '#34d399',
       'Delivery': '#fb923c',
       'Combustível': '#f59e0b',
+      'Cartão': '#eab308',
       'Saúde': '#38bdf8',
       'Lazer': '#a78bfa',
       'Investimentos': '#22d3ee',
@@ -503,6 +507,7 @@
     if (!state.meses[state.mesAtual]) {
       state.meses[state.mesAtual] = { fechado: false, transacoes: [] };
     }
+    if (!Array.isArray(state.arquivos)) state.arquivos = [];
 
     let bancos = [];
     try { bancos = JSON.parse(localStorage.getItem(BANCOS_KEY) || '[]'); } catch (_) { bancos = []; }
@@ -554,6 +559,7 @@
         const match = document.querySelector(`.nav-btn[data-tab="${nome}"]`);
         if (match) match.classList.add('active');
       }
+      if (nome === 'historico') render();
     }
 
     function adicionarLancamento(e) {
@@ -571,6 +577,7 @@
 
       mesObj.transacoes.unshift(tx);
       e.target.reset();
+      sincronizarArquivoMesAtual(false);
       salvarTudo();
       render();
       abrirAba('resumo');
@@ -579,20 +586,38 @@
     function removerLancamento(id) {
       const mesObj = state.meses[state.mesAtual];
       mesObj.transacoes = mesObj.transacoes.filter(t => t.id !== id);
+      sincronizarArquivoMesAtual(false);
       salvarTudo();
       render();
     }
 
-    function arquivarMes() {
-      const mesObj = state.meses[state.mesAtual];
+    function sincronizarArquivoMesAtual(marcarFechado = true) {
+      const mesObj = state.meses[state.mesAtual] || { fechado: false, transacoes: [] };
       const resumo = calcularResumo(mesObj.transacoes);
+      const existente = state.arquivos.find(a => a.mes === state.mesAtual);
+      if (!existente && !marcarFechado) return;
+
       state.arquivos = state.arquivos.filter(a => a.mes !== state.mesAtual);
       state.arquivos.unshift({
         mes: state.mesAtual,
-        ...resumo,
-        arquivadoEm: new Date().toLocaleDateString('pt-BR')
+        bruto: resumo.bruto,
+        gastos: resumo.gastos,
+        investido: resumo.investido,
+        liquido: resumo.liquido,
+        arquivadoEm: existente?.arquivadoEm || new Date().toLocaleDateString('pt-BR')
       });
-      mesObj.fechado = true;
+      if (marcarFechado) mesObj.fechado = true;
+    }
+
+    function arquivarMes() {
+      sincronizarArquivoMesAtual(true);
+      salvarTudo();
+      render();
+    }
+
+    function excluirArquivo(mes) {
+      state.arquivos = state.arquivos.filter(a => a.mes !== mes);
+      if (state.meses[mes]) state.meses[mes].fechado = false;
       salvarTudo();
       render();
     }
@@ -796,13 +821,17 @@
         arqList.innerHTML = '<small style="color:var(--muted);">Nenhum mês arquivado ainda.</small>';
       }
       for (const a of state.arquivos) {
+        const dadosVivos = state.meses[a.mes] ? calcularResumo(state.meses[a.mes].transacoes) : a;
         const item = document.createElement('div');
         item.className = 'archive-item';
         item.innerHTML = `
           <div><strong>${formatMesLabel(a.mes)}</strong><br><small style="color:var(--muted);">Arquivado em ${a.arquivadoEm}</small></div>
-          <div style="text-align:right;">
-            <div>Bruto: ${formatBRL(a.bruto)}</div>
-            <small style="color:var(--muted);">Gastos: ${formatBRL(a.gastos)}</small>
+          <div class="archive-actions">
+            <div style="text-align:right;">
+              <div>Bruto: ${formatBRL(dadosVivos.bruto)}</div>
+              <small style="color:var(--muted);">Gastos: ${formatBRL(dadosVivos.gastos)}</small>
+            </div>
+            <button class="btn-ghost" type="button" title="Excluir arquivamento" onclick="excluirArquivo('${a.mes}')">✕</button>
           </div>
         `;
         arqList.appendChild(item);
