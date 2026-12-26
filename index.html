@@ -3,59 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#10b981" />
+  <meta name="theme-color" content="#000000" />
   <title>PoupaMais — Controle Financeiro</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #07120e;
-      --surface: #0e1f19;
-      --surface-2: #142b23;
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #ecfdf5;
-      --muted: #94a3b8;
+      --bg: #000000;
+      --surface: #090b0c;
+      --surface-2: #121517;
+      --border: #1e2327;
+      --text: #f1f5f9;
+      --muted: #8b949e;
       --accent: #10b981;
       --accent-2: #34d399;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --info: #38bdf8;
+      --danger: #f87171;
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      background: #000000;
       color: var(--text);
-      padding-bottom: 84px;
+      padding-bottom: 78px;
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(7, 18, 14, 0.92);
-      backdrop-filter: blur(10px);
+      background: #000000;
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 13px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
 
-    .brand h1 { margin: 0; font-size: 1.1rem; }
-    .brand small { color: var(--muted); font-size: 0.78rem; }
+    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+    .brand small { color: var(--muted); font-size: 0.76rem; }
 
     .header-actions { display: flex; gap: 8px; align-items: center; }
     .pill {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.16);
+      background: #121517;
       color: var(--accent-2);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      border: 1px solid var(--border);
     }
 
     button.btn-ghost {
@@ -68,7 +65,7 @@
       cursor: pointer;
     }
 
-    main { max-width: 920px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+    main { max-width: 920px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
 
     .month-bar {
       display: flex;
@@ -78,12 +75,12 @@
       justify-content: space-between;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 10px 12px;
     }
 
     .month-nav { display: flex; align-items: center; gap: 8px; }
-    .month-nav strong { min-width: 145px; text-align: center; text-transform: capitalize; }
+    .month-nav strong { min-width: 145px; text-align: center; text-transform: capitalize; font-size: 0.95rem; }
 
     .grid-4 {
       display: grid;
@@ -97,18 +94,18 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 14px;
     }
 
     .kpi-label { font-size: 0.78rem; color: var(--muted); }
-    .kpi-value { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+    .kpi-value { font-size: 1.22rem; font-weight: 700; margin-top: 5px; }
     .text-green { color: var(--accent-2); }
-    .text-red { color: #f87171; }
+    .text-red { color: var(--danger); }
 
     .progress-wrap {
       width: 100%;
-      height: 10px;
+      height: 8px;
       border-radius: 999px;
       background: var(--surface-2);
       overflow: hidden;
@@ -116,7 +113,7 @@
     }
     .progress-bar {
       height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      background: var(--accent);
       transition: width 0.25s ease;
     }
 
@@ -145,7 +142,7 @@
     input, select {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
@@ -158,16 +155,16 @@
       gap: 8px;
       font-size: 0.88rem;
       color: var(--text);
-      padding-top: 6px;
+      padding-top: 4px;
     }
     .check-row input { width: auto; }
 
     button.btn-primary {
       background: var(--accent);
-      color: #042016;
+      color: #03150e;
       font-weight: 700;
       border: none;
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 12px;
       cursor: pointer;
       font-size: 0.95rem;
@@ -189,7 +186,7 @@
       font-size: 0.7rem;
       padding: 2px 6px;
       border-radius: 6px;
-      background: rgba(245, 158, 11, 0.18);
+      background: rgba(245, 158, 11, 0.16);
       color: #fbbf24;
       margin-left: 6px;
     }
@@ -201,7 +198,7 @@
       align-items: center;
       gap: 10px;
       padding: 12px;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
     }
@@ -209,7 +206,7 @@
     .bank-controls input { width: 120px; padding: 7px 9px; text-align: right; }
 
     .tab-content { display: none; }
-    .tab-content.active { display: grid; gap: 14px; }
+    .tab-content.active { display: grid; gap: 12px; }
 
     nav.bottom-nav {
       position: fixed;
@@ -217,8 +214,7 @@
       left: 0;
       right: 0;
       z-index: 30;
-      background: rgba(7, 18, 14, 0.96);
-      backdrop-filter: blur(12px);
+      background: #000000;
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -226,7 +222,7 @@
     }
 
     .nav-btn {
-      background: none;
+      background: transparent;
       border: none;
       color: var(--muted);
       display: flex;
@@ -234,13 +230,13 @@
       align-items: center;
       gap: 2px;
       padding: 6px 2px;
-      border-radius: 10px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 0.72rem;
     }
     .nav-btn.active {
       color: var(--accent-2);
-      background: rgba(16, 185, 129, 0.12);
+      background: transparent;
       font-weight: 600;
     }
 
@@ -280,7 +276,6 @@
       </div>
     </div>
 
-    <!-- ABA 1: RESUMO -->
     <section id="tab-resumo" class="tab-content active">
       <div class="grid-4">
         <div class="card">
@@ -327,7 +322,6 @@
       </div>
     </section>
 
-    <!-- ABA 2: LANÇAMENTOS (+) -->
     <section id="tab-lancamentos" class="tab-content">
       <div class="card">
         <h3 style="margin:0 0 10px;">Novo Lançamento</h3>
@@ -379,7 +373,6 @@
       </div>
     </section>
 
-    <!-- ABA 3: BANCOS -->
     <section id="tab-bancos" class="tab-content">
       <div class="card">
         <h3 style="margin:0 0 6px;">Meus Bancos e Contas</h3>
@@ -411,7 +404,6 @@
       </div>
     </section>
 
-    <!-- ABA 4: HISTÓRICO -->
     <section id="tab-historico" class="tab-content">
       <div class="card">
         <h3 style="margin:0 0 10px;">Meses Arquivados</h3>
@@ -468,9 +460,7 @@
       } catch (_) {}
       return {
         mesAtual: chaveMesAtual(),
-        meses: {
-          [chaveMesAtual()]: { fechado: false, transacoes: [] }
-        },
+        meses: { [chaveMesAtual()]: { fechado: false, transacoes: [] } },
         arquivos: []
       };
     }
@@ -481,11 +471,7 @@
     }
 
     let bancos = [];
-    try {
-      bancos = JSON.parse(localStorage.getItem(BANCOS_KEY) || '[]');
-    } catch (_) {
-      bancos = [];
-    }
+    try { bancos = JSON.parse(localStorage.getItem(BANCOS_KEY) || '[]'); } catch (_) { bancos = []; }
 
     let barChart = null;
     let pieChart = null;
@@ -669,7 +655,7 @@
           datasets: [{
             data: [resumo.bruto, resumo.liquido, resumo.gastos, resumo.investido],
             backgroundColor: ['#34d399', '#38bdf8', '#f87171', '#fbbf24'],
-            borderRadius: 8
+            borderRadius: 6
           }]
         },
         options: {
@@ -698,9 +684,7 @@
           maintainAspectRatio: false,
           plugins: {
             tooltip: {
-              callbacks: {
-                label: (ctx) => `${ctx.label}: ${formatBRL(ctx.raw)}`
-              }
+              callbacks: { label: (ctx) => `${ctx.label}: ${formatBRL(ctx.raw)}` }
             }
           }
         }
