@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a1912" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PoupaMais" />
+  <title>PoupaMais - Controle Financeiro e Investimentos</title>
+
+  <!-- Manifesto PWA embutido (data URI) para instalação direta sem exigir arquivo externo -->
+  <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22PoupaMais%20-%20Controle%20Financeiro%20e%20Investimentos%22%2C%22short_name%22%3A%22PoupaMais%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a1912%22%2C%22theme_color%22%3A%22%2310b981%22%2C%22orientation%22%3A%22portrait%22%7D" />
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            poupamais: {
+              bg: '#0a1912',
+              surface: '#0f241a',
+              card: '#132d21',
+              border: '#1f4935',
+              accent: '#10b981',
+              bright: '#34d399',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0a1912;
+      color: #ecfdf5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a1912;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f4935;
+      border-radius: 9999px;
+    }
+
+    .glass-card {
+      background: linear-gradient(155deg, rgba(19, 45, 33, 0.95), rgba(10, 25, 18, 0.98));
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.8);
+    }
+
+    .emerald-glow {
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 12px 28px -6px rgba(16, 185, 129, 0.45);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    input, select, textarea {
+      font-size: 16px;
+    }
+    @media (min-width: 640px) {
+      input, select, textarea {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#06100b] text-emerald-50">
+
+  <!-- Shell Mobile-First -->
+  <div id="app-shell" class="w-full max-w-[480px] min-h-screen bg-[#0a1912] relative flex flex-col border-x border-emerald-900/50 shadow-2xl">
+
+    <!-- Cabeçalho fixo + Seletor de Mês/Ano -->
+    <header class="sticky top-0 z-30 bg-[#0a1912]/95 backdrop-blur-md border-b border-emerald-900/60 px-3 py-2.5 space-y-2 w-full">
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <img id="app-icon-img" alt="PoupaMais" class="w-9 h-9 rounded-xl border border-emerald-400/40 shrink-0 object-cover" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h1 class="text-sm font-extrabold tracking-tight text-white truncate">PoupaMais</h1>
+              <span id="month-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">Aberto</span>
+            </div>
+            <p class="text-[10px] text-emerald-300/80 truncate">Controle Financeiro e Investimentos</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-open-backup" title="Backup / Exportar" class="p-2 rounded-xl bg-poupamais-card hover:bg-poupamais-surface text-emerald-300 border border-emerald-700/40 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+          </button>
+          <button id="btn-install-help" title="Como instalar no celular" class="p-2 rounded-xl bg-poupamais-card hover:bg-poupamais-surface text-emerald-200 border border-emerald-700/40 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra Seletor de Mês/Ano + Ações de Fechamento -->
+      <div class="flex flex-wrap items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1 bg-poupamais-surface border border-emerald-800/50 rounded-xl p-1 min-w-0">
+          <button id="btn-prev-month" class="p-1.5 rounded-lg hover:bg-poupamais-card text-emerald-300 shrink-0" title="Mês anterior">‹</button>
+          <input id="month-picker" type="month" class="bg-transparent text-xs font-bold text-white px-1 focus:outline-none min-w-0" />
+          <button id="btn-next-month" class="p-1.5 rounded-lg hover:bg-poupamais-card text-emerald-300 shrink-0" title="Próximo mês">›</button>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-copy-fixed" class="px-2.5 py-1.5 rounded-xl bg-poupamais-card hover:bg-emerald-900/60 border border-emerald-600/40 text-[11px] font-bold text-emerald-200 whitespace-nowrap transition active:scale-95">
+            Copiar Fixos
+          </button>
+          <button id="btn-archive-month" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-300 whitespace-nowrap transition active:scale-95">
+            Arquivar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 max-w-[90vw]">
+      <div class="px-4 py-2 rounded-full bg-emerald-400 text-[#06100b] text-xs font-extrabold shadow-lg">
+        <span id="toast-text">Salvo!</span>
+      </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <main id="main-content" class="flex-1 px-3.5 pt-3.5 space-y-3.5 overflow-y-auto" style="padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));"></main>
+
+    <!-- Navegação Inferior (5 abas + botão '+' central integrado) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-[#0a1912]/95 backdrop-blur-md border-t border-emerald-900/70 px-1.5 pt-1.5 grid grid-cols-6 gap-0.5 items-center" style="padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));">
+      <button data-tab="resumo" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-300 bg-emerald-500/15 transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span class="text-[10px] font-bold">Resumo</span>
+      </button>
+
+      <button data-tab="lancamentos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-100/60 hover:text-white transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <span class="text-[10px] font-bold">Lançar</span>
+      </button>
+
+      <button id="btn-fab" type="button" aria-label="Novo lançamento" title="Novo lançamento" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-[#06100b] emerald-glow hover:brightness-110 active:scale-95 transition mx-0.5">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span class="text-[9px] font-extrabold leading-none mt-0.5">Novo</span>
+      </button>
+
+      <button data-tab="cartao" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-100/60 hover:text-white transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+        </svg>
+        <span class="text-[10px] font-bold">Cartão</span>
+      </button>
+
+      <button data-tab="investimentos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-100/60 hover:text-white transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
+        <span class="text-[10px] font-bold">Investir</span>
+      </button>
+
+      <button data-tab="historico" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-100/60 hover:text-white transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[10px] font-bold">Histórico</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Novo Lançamento -->
+  <div id="modal-tx" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-[480px] bg-poupamais-card border border-emerald-700/60 rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Novo Lançamento</h2>
+          <p id="modal-tx-month" class="text-[11px] text-emerald-300"></p>
+        </div>
+        <button id="close-modal-tx" class="p-2 rounded-xl bg-poupamais-surface text-emerald-200">✕</button>
+      </div>
+
+      <form id="form-tx" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#06100b] border border-emerald-900">
+          <button type="button" id="btn-type-expense" class="py-2.5 rounded-xl text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">Gasto (-)</button>
+          <button type="button" id="btn-type-income" class="py-2.5 rounded-xl text-xs font-extrabold text-emerald-200/60">Ganho (+)</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-emerald-200/70 mb-1">Data</label>
+            <input type="date" id="tx-date" required class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-emerald-200/70 mb-1">Valor (R$)</label>
+            <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0,00" required class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white font-bold focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-emerald-200/70 mb-1">Categoria</label>
+          <select id="tx-category" required class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white focus:outline-none focus:border-emerald-400"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-emerald-200/70 mb-1">Descrição</label>
+          <input type="text" id="tx-desc" placeholder="Ex.: Atacadão, iFood, Posto Shell, Salário..." required class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+
+        <div id="tx-payment-wrap">
+          <label class="block text-xs text-emerald-200/70 mb-1">Forma de Pagamento</label>
+          <select id="tx-payment" class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white focus:outline-none focus:border-emerald-400">
+            <option value="Crédito">Crédito (entra na Fatura Estimada)</option>
+            <option value="Débito">Débito</option>
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+          </select>
+          <div id="tx-credit-notice" class="mt-2 rounded-xl bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-[11px] text-rose-200 leading-snug">
+            <strong>Anti-duplicidade:</strong> Compras em <em>Supermercados, Delivery, Lazer ou Combustível</em> no <strong>Crédito</strong> contam <strong>1x</strong> no total de gastos do mês e entram automaticamente na fatura consolidada da aba <strong>Cartão</strong>.
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-emerald-200/70 mb-1">Observação</label>
+          <input type="text" id="tx-note" placeholder="Ex.: Parcela 2/6, Gasolina comum..." class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-600 text-[#06100b] font-extrabold text-sm shadow-lg active:scale-[0.99]">
+          Salvar no Mês
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Investimento -->
+  <div id="modal-inv" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-[480px] bg-poupamais-card border border-emerald-700/60 rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="modal-inv-title" class="text-base font-extrabold text-white">Novo Investimento</h2>
+        <button id="close-modal-inv" class="p-2 rounded-xl bg-poupamais-surface text-emerald-200">✕</button>
+      </div>
+      <form id="form-inv" class="space-y-3">
+        <input type="hidden" id="inv-id" />
+        <div>
+          <label class="block text-xs text-emerald-200/70 mb-1">Classe</label>
+          <select id="inv-class" class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white">
+            <option value="fiis">FIIs (Fundos Imobiliários)</option>
+            <option value="tesouro">Tesouro Direto</option>
+            <option value="renda_fixa">Renda Fixa & Cofrinhos</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-emerald-200/70 mb-1">Ticker / Nome</label>
+            <input type="text" id="inv-name" required placeholder="MXRF11" class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-emerald-200/70 mb-1">Taxa / Detalhe</label>
+            <input type="text" id="inv-meta" placeholder="100% CDI / Selic" class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-emerald-200/70 mb-1">Aplicado (R$)</label>
+            <input type="number" id="inv-invested" step="0.01" min="0" required class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-emerald-200/70 mb-1">Saldo Atual (R$)</label>
+            <input type="number" id="inv-current" step="0.01" min="0" required class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-200/70 mb-1">Proventos / Rendimento Mensal (R$)</label>
+          <input type="number" id="inv-income" step="0.01" min="0" value="0" class="w-full rounded-xl bg-[#06100b] border border-emerald-800 px-3 py-2.5 text-white" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="btn-delete-inv" class="hidden px-4 py-3.5 rounded-2xl bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold text-sm">Excluir</button>
+          <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-600 text-[#06100b] font-extrabold text-sm">Salvar Carteira</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Backup / Exportar / Importar -->
+  <div id="modal-backup" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-[480px] bg-poupamais-card border border-emerald-700/60 rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-white">Backup Multi-Mês & Planilha</h2>
+        <button id="close-modal-backup" class="p-2 rounded-xl bg-poupamais-surface text-emerald-200">✕</button>
+      </div>
+      <p class="text-xs text-emerald-100/70 leading-relaxed">
+        Exporta o histórico completo de todos os meses + investimentos em JSON, ou o histórico consolidado em CSV para o Google Planilhas.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-export-json" class="py-3 px-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold">Exportar JSON</button>
+        <button id="btn-export-csv" class="py-3 px-3 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-extrabold">Exportar CSV</button>
+      </div>
+      <div>
+        <label class="block text-xs text-emerald-200/70 mb-1.5">Restaurar backup JSON</label>
+        <input type="file" id="input-import-json" accept=".json,application/json" class="block w-full text-xs text-emerald-100 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-emerald-400 file:text-[#06100b] cursor-pointer" />
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Guia de Instalação PWA / Netlify -->
+  <div id="modal-install" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-[480px] bg-poupamais-card border border-emerald-700/60 rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up space-y-3 text-xs text-emerald-100/85">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-white">Instalar no Celular & Netlify</h2>
+        <button id="close-modal-install" class="p-2 rounded-xl bg-poupamais-surface text-emerald-200">✕</button>
+      </div>
+      <p><strong class="text-emerald-300">1. Netlify:</strong> Arraste este <code class="text-emerald-300">index.html</code> (ou pasta) no dropzone do Netlify para publicar com HTTPS.</p>
+      <p><strong class="text-emerald-300">2. Android (Chrome):</strong> Menu (⋮) → <em>Instalar aplicativo</em> ou <em>Adicionar à tela inicial</em>.</p>
+      <p><strong class="text-emerald-300">3. iPhone (Safari):</strong> Compartilhar → <em>Adicionar à Tela de Início</em>.</p>
+      <p class="text-[11px] text-emerald-300/70">Nota: Service Workers exigem HTTPS (como o Netlify) para cache offline completo.</p>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmação -->
+  <div id="modal-confirm" class="fixed inset-0 z-[60] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[360px] bg-poupamais-card border border-emerald-700/60 rounded-3xl p-5 space-y-4 animate-slide-up">
+      <h3 id="confirm-title" class="text-base font-extrabold text-white">Confirmar</h3>
+      <p id="confirm-msg" class="text-xs text-emerald-100/80 leading-relaxed"></p>
+      <div class="flex gap-2 justify-end">
+        <button id="confirm-cancel" class="px-4 py-2.5 rounded-xl bg-poupamais-surface text-emerald-200 text-xs font-bold">Cancelar</button>
+        <button id="confirm-ok" class="px-4 py-2.5 rounded-xl bg-emerald-400 text-[#06100b] text-xs font-extrabold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * PoupaMais PWA — Persistência multi-mês em localStorage
+     */
+    const STORAGE_KEY = 'poupamais_pwa_v3';
+
+    const EXPENSE_CATEGORIES = [
+      'Supermercados',
+      'Delivery',
+      'Lazer',
+      'Combustível',
+      'Cartão de Crédito',
+      'Moradia',
+      'Contas',
+      'Transporte'
+    ];
+
+    const CREDIT_SYNC_CATEGORIES = ['Supermercados', 'Delivery', 'Lazer', 'Combustível'];
+
+    const INCOME_CATEGORIES = [
+      'Salário',
+      'Férias',
+      '13º Salário',
+      'Renda Extra',
+      'Dividendos'
+    ];
+
+    const CATEGORY_COLORS = {
+      Moradia: '#38bdf8',
+      Contas: '#818cf8',
+      'Cartão de Crédito': '#fb7185',
+      Supermercados: '#10b981',
+      Delivery: '#fb923c',
+      Lazer: '#facc15',
+      Combustível: '#f472b6',
+      Transporte: '#a78bfa'
+    };
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function shiftMonthKey(monthKey, delta) {
+      const [y, m] = monthKey.split('-').map(Number);
+      const d = new Date(y, (m - 1) + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatMonthLabel(monthKey) {
+      const [y, m] = monthKey.split('-').map(Number);
+      const d = new Date(y, (m - 1) || 0, 1);
+      const raw = d.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+      return raw.charAt(0).toUpperCase() + raw.slice(1);
+    }
+
+    function createMonthRecord(monthKey, includeInitialSamples = false) {
+      const dateStr = `${monthKey}-05`;
+      return {
+        closed: false,
+        closedAt: null,
+        grossIncomeBase: 5800,
+        snapshot: null,
+        fixedCosts: {
+          moradia: 1110,
+          contas: 277,
+          parcelasCartao: 600,
+          transporte: 300
+        },
+        transactions: includeInitialSamples ? [
+          { id: 'tx-sal-' + monthKey, type: 'income', date: dateStr, category: 'Salário', desc: 'Salário Líquido', amount: 4500, paymentMethod: 'Pix', note: 'Renda principal' },
+          { id: 'tx-sup-' + monthKey, type: 'expense', date: `${monthKey}-10`, category: 'Supermercados', desc: 'Compra Atacadão', amount: 420, paymentMethod: 'Crédito', note: 'No cartão sem duplicar' },
+          { id: 'tx-del-' + monthKey, type: 'expense', date: `${monthKey}-14`, category: 'Delivery', desc: 'Jantar Delivery', amount: 85, paymentMethod: 'Crédito', note: '' },
+          { id: 'tx-laz-' + monthKey, type: 'expense', date: `${monthKey}-18`, category: 'Lazer', desc: 'Cinema & Passeio', amount: 95, paymentMethod: 'Débito', note: '' },
+          { id: 'tx-comb-' + monthKey, type: 'expense', date: `${monthKey}-19`, category: 'Combustível', desc: 'Posto Shell', amount: 140, paymentMethod: 'Crédito', note: 'Gasolina comum' },
+          { id: 'tx-car-' + monthKey, type: 'expense', date: `${monthKey}-20`, category: 'Cartão de Crédito', desc: 'Farmácia & Assinaturas', amount: 160, paymentMethod: 'Crédito', note: 'Compra direta' }
+        ] : []
+      };
+    }
+
+    function createDefaultState() {
+      const currentMonth = getCurrentMonthKey();
+      const prev1 = shiftMonthKey(currentMonth, -1);
+      const prev2 = shiftMonthKey(currentMonth, -2);
+
+      const recPrev2 = createMonthRecord(prev2, true);
+      recPrev2.grossIncomeBase = 5800;
+      recPrev2.closed = true;
+      recPrev2.closedAt = `${prev2}-28`;
+
+      const recPrev1 = createMonthRecord(prev1, true);
+      recPrev1.grossIncomeBase = 6200;
+      recPrev1.closed = true;
+      recPrev1.closedAt = `${prev1}-28`;
+
+      const recCurr = createMonthRecord(currentMonth, true);
+      recCurr.grossIncomeBase = 5800;
+
+      const defaultInvestments = [
+        { id: 'inv-1', classType: 'fiis', name: 'MXRF11', meta: 'Papel / Híbrido', invested: 1800, current: 1890, monthlyIncome: 18.5 },
+        { id: 'inv-2', classType: 'fiis', name: 'HGLG11', meta: 'Logística', invested: 2200, current: 2340, monthlyIncome: 19.8 },
+        { id: 'inv-3', classType: 'fiis', name: 'XPML11', meta: 'Shoppings', invested: 1500, current: 1560, monthlyIncome: 13.2 },
+        { id: 'inv-4', classType: 'fiis', name: 'KNCR11', meta: 'CRI / CDI', invested: 1600, current: 1650, monthlyIncome: 16.0 },
+        { id: 'inv-5', classType: 'tesouro', name: 'Tesouro Selic 2029', meta: 'Selic', invested: 4500, current: 4790, monthlyIncome: 38.0 },
+        { id: 'inv-6', classType: 'tesouro', name: 'Tesouro IPCA+ 2035', meta: 'IPCA+', invested: 2500, current: 2680, monthlyIncome: 14.0 },
+        { id: 'inv-7', classType: 'renda_fixa', name: 'Nubank', meta: 'Cofrinho 100% CDI', invested: 2000, current: 2110, monthlyIncome: 16.5 },
+        { id: 'inv-8', classType: 'renda_fixa', name: 'Inter', meta: 'CDB Liquidez', invested: 1500, current: 1575, monthlyIncome: 12.0 }
+      ];
+
+      const stateObj = {
+        currentMonth,
+        activeTab: 'resumo',
+        txFilter: 'Todos',
+        searchQuery: '',
+        goalTarget: 50000,
+        months: {
+          [prev2]: recPrev2,
+          [prev1]: recPrev1,
+          [currentMonth]: recCurr
+        },
+        investments: defaultInvestments
+      };
+
+      const totalPort = defaultInvestments.reduce((s, i) => s + Number(i.current || 0), 0);
+      recPrev2.snapshot = {
+        mes: prev2,
+        salvoEm: `${prev2}-28T20:00:00.000Z`,
+        bruto: 5800,
+        liquido: 4500,
+        gastos: 3187,
+        investimento: Math.max(0, totalPort - 2400),
+        aporteMes: 1313,
+        taxaPoupanca: 29.2
+      };
+      recPrev1.snapshot = {
+        mes: prev1,
+        salvoEm: `${prev1}-28T20:00:00.000Z`,
+        bruto: 6200,
+        liquido: 4850,
+        gastos: 3260,
+        investimento: Math.max(0, totalPort - 1150),
+        aporteMes: 1590,
+        taxaPoupanca: 32.8
+      };
+
+      return stateObj;
+    }
+
+    let state = loadState();
+    let currentTxType = 'expense';
+    let confirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('poupamais_pwa_v2');
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        const merged = {
+          ...def,
+          ...parsed,
+          months: { ...(parsed.months || {}) },
+          investments: Array.isArray(parsed.investments) ? parsed.investments : def.investments
+        };
+        if (!merged.currentMonth) merged.currentMonth = def.currentMonth;
+        if (!merged.months[merged.currentMonth]) {
+          merged.months[merged.currentMonth] = createMonthRecord(merged.currentMonth, false);
+        }
+        return merged;
+      } catch (err) {
+        console.error('Erro ao carregar localStorage:', err);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Erro ao salvar localStorage:', err);
+        showToast('Erro ao salvar no navegador');
+      }
+    }
+
+    function ensureMonth(monthKey) {
+      if (!state.months[monthKey]) {
+        state.months[monthKey] = createMonthRecord(monthKey, false);
+      }
+      return state.months[monthKey];
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function openConfirm(title, msg, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      confirmCallback = onOk;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function generateIconDataUri() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+        <rect width="192" height="192" rx="42" fill="#0a1912"/>
+        <circle cx="96" cy="96" r="64" fill="#10b981" fill-opacity="0.18"/>
+        <path d="M52 126l32-32 22 22 36-44" fill="none" stroke="#34d399" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M120 72h22v22" fill="none" stroke="#34d399" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="136" cy="54" r="10" fill="#fbbf24"/>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function computeMonthMetrics(monthKey) {
+      const rec = ensureMonth(monthKey);
+      const fixed = rec.fixedCosts || { moradia: 1110, contas: 277, parcelasCartao: 600, transporte: 300 };
+      const txs = rec.transactions || [];
+
+      const totalIncome = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const extraGross = txs
+        .filter(t => t.type === 'income' && ['Férias', '13º Salário', 'Renda Extra'].includes(t.category))
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const grossBase = Number(rec.grossIncomeBase ?? Math.round(totalIncome * 1.28));
+      const grossTotal = grossBase + extraGross;
+
+      const txExpenses = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const fixedTotal = Number(fixed.moradia || 0) + Number(fixed.contas || 0) + Number(fixed.parcelasCartao || 0) + Number(fixed.transporte || 0);
+      const totalExpenses = txExpenses + fixedTotal;
+      const freeBalance = totalIncome - totalExpenses;
+      const savingsRate = totalIncome > 0 ? (freeBalance / totalIncome) * 100 : 0;
+
+      // Fatura estimada (sem duplicar no totalExpenses)
+      const directCard = txs
+        .filter(t => t.type === 'expense' && t.category === 'Cartão de Crédito')
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+
+      const creditBreakdown = {
+        Supermercados: 0,
+        Delivery: 0,
+        Lazer: 0,
+        Combustível: 0
+      };
+
+      txs
+        .filter(t => t.type === 'expense' && CREDIT_SYNC_CATEGORIES.includes(t.category) && t.paymentMethod === 'Crédito')
+        .forEach(t => {
+          creditBreakdown[t.category] = (creditBreakdown[t.category] || 0) + Number(t.amount || 0);
+        });
+
+      const creditInOtherTabs = Object.values(creditBreakdown).reduce((s, v) => s + v, 0);
+      const fixedCard = Number(fixed.parcelasCartao || 0);
+      const estimatedInvoice = fixedCard + directCard + creditInOtherTabs;
+
+      const byCategory = {
+        Moradia: Number(fixed.moradia || 0),
+        Contas: Number(fixed.contas || 0),
+        Transporte: Number(fixed.transporte || 0),
+        'Cartão de Crédito': fixedCard,
+        Supermercados: 0,
+        Delivery: 0,
+        Lazer: 0,
+        Combustível: 0
+      };
+
+      txs.filter(t => t.type === 'expense').forEach(t => {
+        byCategory[t.category] = (byCategory[t.category] || 0) + Number(t.amount || 0);
+      });
+
+      const invs = state.investments || [];
+      const totalPortfolio = invs.reduce((s, i) => s + Number(i.current || 0), 0);
+      const totalInvested = invs.reduce((s, i) => s + Number(i.invested || 0), 0);
+      const monthlyDividends = invs.reduce((s, i) => s + Number(i.monthlyIncome || 0), 0);
+
+      const invByClass = {
+        fiis: invs.filter(i => i.classType === 'fiis').reduce((s, i) => s + Number(i.current || 0), 0),
+        tesouro: invs.filter(i => i.classType === 'tesouro').reduce((s, i) => s + Number(i.current || 0), 0),
+        renda_fixa: invs.filter(i => i.classType === 'renda_fixa').reduce((s, i) => s + Number(i.current || 0), 0)
+      };
+
+      const goalTarget = Math.max(1, Number(state.goalTarget || 50000));
+      const remainingToGoal = Math.max(0, goalTarget - totalPortfolio);
+      const progressPct = Math.min(100, (totalPortfolio / goalTarget) * 100);
+      const monthsRemaining = freeBalance > 0 ? Math.ceil(remainingToGoal / freeBalance) : null;
+
+      return {
+        monthKey,
+        closed: !!rec.closed,
+        snapshot: rec.snapshot || null,
+        fixed,
+        grossBase,
+        grossTotal,
+        totalIncome,
+        totalExpenses,
+        freeBalance,
+        savingsRate,
+        fixedCard,
+        directCard,
+        creditBreakdown,
+        creditInOtherTabs,
+        estimatedInvoice,
+        byCategory,
+        totalPortfolio,
+        totalInvested,
+        monthlyDividends,
+        invByClass,
+        goalTarget,
+        remainingToGoal,
+        progressPct,
+        monthsRemaining
+      };
+    }
+
+    function buildMonthSnapshot(monthKey, portfolioOverride = null) {
+      const m = computeMonthMetrics(monthKey);
+      const investimento = portfolioOverride !== null ? Number(portfolioOverride) : Number(m.totalPortfolio || 0);
+      return {
+        mes: monthKey,
+        salvoEm: new Date().toISOString(),
+        bruto: Number(m.grossTotal || 0),
+        liquido: Number(m.totalIncome || 0),
+        gastos: Number(m.totalExpenses || 0),
+        investimento,
+        invByClass: { ...m.invByClass },
+        aporteMes: Number(m.freeBalance || 0),
+        taxaPoupanca: Number(m.savingsRate || 0)
+      };
+    }
+
+    function syncHeaderControls() {
+      const rec = ensureMonth(state.currentMonth);
+      document.getElementById('month-picker').value = state.currentMonth;
+      const badge = document.getElementById('month-status-badge');
+      if (rec.closed) {
+        badge.textContent = 'Arquivado';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else {
+        badge.textContent = 'Aberto';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      }
+    }
+
+    function updateNavUI() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-300 bg-emerald-500/15 transition'
+          : 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-100/60 hover:text-white transition';
+      });
+    }
+
+    function render() {
+      syncHeaderControls();
+      updateNavUI();
+      const main = document.getElementById('main-content');
+
+      if (state.activeTab === 'resumo') {
+        main.innerHTML = renderResumo();
+        attachResumoEvents();
+      } else if (state.activeTab === 'lancamentos') {
+        main.innerHTML = renderLancamentos();
+        attachLancamentosEvents();
+      } else if (state.activeTab === 'cartao') {
+        main.innerHTML = renderCartao();
+        attachCartaoEvents();
+      } else if (state.activeTab === 'investimentos') {
+        main.innerHTML = renderInvestimentos();
+        attachInvestimentosEvents();
+      } else if (state.activeTab === 'historico') {
+        main.innerHTML = renderHistorico();
+        attachHistoricoEvents();
+      }
+    }
+
+    function renderResumo() {
+      const m = computeMonthMetrics(state.currentMonth);
+      const ratioColor = m.savingsRate >= 20 ? 'text-emerald-300' : m.savingsRate >= 0 ? 'text-amber-300' : 'text-rose-300';
+
+      return `
+        <section class="grid grid-cols-2 gap-2.5">
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] text-emerald-200/70">Ganhos (${formatMonthLabel(m.monthKey)})</p>
+            <p class="text-base font-extrabold text-emerald-300 mt-0.5">${formatBRL(m.totalIncome)}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] text-emerald-200/70">Gastos Totais</p>
+            <p class="text-base font-extrabold text-rose-300 mt-0.5">${formatBRL(m.totalExpenses)}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] text-emerald-200/70">Saldo Livre p/ Meta</p>
+            <p class="text-base font-extrabold ${m.freeBalance >= 0 ? 'text-white' : 'text-rose-300'} mt-0.5">${formatBRL(m.freeBalance)}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] text-emerald-200/70">Taxa de Poupança</p>
+            <p class="text-base font-extrabold ${ratioColor} mt-0.5">${m.savingsRate.toFixed(1)}%</p>
+          </div>
+        </section>
+
+        <!-- Meta conectada à carteira persistente -->
+        <section class="glass-card rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Meta Patrimonial</span>
+              <h2 class="text-sm font-extrabold text-white">Carteira → Meta</h2>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] text-emerald-200/70">R$</span>
+              <input id="input-goal-target" type="number" step="1000" min="1000" value="${m.goalTarget}" class="w-24 rounded-xl bg-[#06100b] border border-emerald-700 px-2 py-1 text-xs font-bold text-emerald-300 text-right" />
+            </div>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span>Guardado: <strong class="text-white">${formatBRL(m.totalPortfolio)}</strong></span>
+            <span class="text-emerald-300 font-bold">${m.progressPct.toFixed(1)}%</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-[#06100b] overflow-hidden border border-emerald-900">
+            <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-300 transition-all duration-300" style="width:${m.progressPct.toFixed(1)}%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-emerald-200/75">
+            <span>Faltam ${formatBRL(m.remainingToGoal)}</span>
+            <span>${m.monthsRemaining === null ? 'Sem saldo livre' : m.monthsRemaining === 0 ? 'Concluída!' : `~${m.monthsRemaining} meses`}</span>
+          </div>
+        </section>
+
+        <!-- Renda Bruta & Fixos Mensais Editáveis -->
+        <section class="glass-card rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-white">Renda Bruta & Fixos do Mês</h2>
+            <span class="text-[10px] text-emerald-300">Use "Copiar Fixos" no topo</span>
+          </div>
+          <label class="block bg-[#06100b]/80 rounded-xl p-2.5 border border-emerald-800/70 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] text-emerald-300 font-bold">Renda Bruta Base (Salário Bruto)</span>
+              <span class="text-[10px] text-emerald-200/70">Total Bruto: <strong class="text-white">${formatBRL(m.grossTotal)}</strong></span>
+            </div>
+            <input id="input-gross-base" type="number" step="50" min="0" value="${m.grossBase}" class="w-full bg-transparent font-extrabold text-emerald-300 focus:outline-none mt-0.5" />
+          </label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="bg-[#06100b]/80 rounded-xl p-2.5 border border-emerald-900/70">
+              <span class="text-[10px] text-emerald-200/70 block">Moradia</span>
+              <input data-fixed="moradia" type="number" step="10" min="0" value="${m.fixed.moradia}" class="fixed-input w-full bg-transparent font-bold text-white focus:outline-none mt-0.5" />
+            </label>
+            <label class="bg-[#06100b]/80 rounded-xl p-2.5 border border-emerald-900/70">
+              <span class="text-[10px] text-emerald-200/70 block">Contas</span>
+              <input data-fixed="contas" type="number" step="10" min="0" value="${m.fixed.contas}" class="fixed-input w-full bg-transparent font-bold text-white focus:outline-none mt-0.5" />
+            </label>
+            <label class="bg-[#06100b]/80 rounded-xl p-2.5 border border-emerald-900/70">
+              <span class="text-[10px] text-emerald-200/70 block">Parcelas Cartão</span>
+              <input data-fixed="parcelasCartao" type="number" step="25" min="0" value="${m.fixed.parcelasCartao}" class="fixed-input w-full bg-transparent font-bold text-rose-300 focus:outline-none mt-0.5" />
+            </label>
+            <label class="bg-[#06100b]/80 rounded-xl p-2.5 border border-emerald-900/70">
+              <span class="text-[10px] text-emerald-200/70 block">Transporte</span>
+              <input data-fixed="transporte" type="number" step="10" min="0" value="${m.fixed.transporte}" class="fixed-input w-full bg-transparent font-bold text-white focus:outline-none mt-0.5" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Gráfico de Rosca: Distribuição do Mês (% + R$) -->
+        <section class="glass-card rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-white">Distribuição do Mês</h2>
+            <span id="donut-focus-label" class="text-[10px] text-emerald-300 font-semibold">Toque em uma fatia</span>
+          </div>
+          ${renderCategoryChart(m.byCategory, m.totalExpenses)}
+        </section>
+      `;
+    }
+
+    function renderCategoryChart(byCategory, total) {
+      const entries = Object.entries(byCategory).filter(([, v]) => v > 0);
+      if (!entries.length || total <= 0) {
+        return `<p class="text-xs text-emerald-200/60 py-5 text-center">Sem gastos neste mês.</p>`;
+      }
+      const r = 50;
+      const c = 2 * Math.PI * r;
+      let offset = 0;
+      const slices = entries.map(([cat, val]) => {
+        const pct = (val / total) * 100;
+        const dash = (val / total) * c;
+        const color = CATEGORY_COLORS[cat] || '#34d399';
+        const circle = `<circle data-cat="${cat}" data-val="${formatBRL(val)}" data-pct="${pct.toFixed(1)}%" cx="70" cy="70" r="${r}" fill="transparent" stroke="${color}" stroke-width="18" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)" class="donut-slice cursor-pointer transition-opacity hover:opacity-80"><title>${cat}: ${formatBRL(val)} (${pct.toFixed(1)}%)</title></circle>`;
+        offset += dash;
+        return { cat, val, pct, color, circle };
+      });
+
+      return `
+        <div class="flex flex-col sm:flex-row items-center gap-3.5">
+          <svg viewBox="0 0 140 140" class="w-32 h-32 shrink-0">
+            <circle cx="70" cy="70" r="${r}" fill="transparent" stroke="#06100b" stroke-width="18" />
+            ${slices.map(s => s.circle).join('')}
+            <text x="70" y="66" text-anchor="middle" fill="#a7f3d0" font-size="8.5" font-weight="700">GASTOS</text>
+            <text x="70" y="80" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">${formatBRL(total)}</text>
+          </svg>
+          <div class="flex-1 w-full space-y-1.5 min-w-0">
+            ${slices.map(s => `
+              <div class="flex items-center justify-between gap-2 text-xs bg-[#06100b]/60 rounded-xl px-2.5 py-1.5 border border-emerald-900/50">
+                <span class="flex items-center gap-1.5 truncate text-emerald-50">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.color}"></span>
+                  <span class="truncate">${s.cat}</span>
+                </span>
+                <span class="text-right shrink-0 leading-tight">
+                  <strong class="text-white block">${formatBRL(s.val)}</strong>
+                  <span class="text-[10px] text-emerald-300 font-bold">${s.pct.toFixed(1)}%</span>
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function attachResumoEvents() {
+      const goalInput = document.getElementById('input-goal-target');
+      if (goalInput) {
+        goalInput.addEventListener('change', () => {
+          state.goalTarget = Math.max(100, Number(goalInput.value || 50000));
+          saveState();
+          render();
+          showToast('Meta atualizada');
+        });
+      }
+
+      const grossInput = document.getElementById('input-gross-base');
+      if (grossInput) {
+        grossInput.addEventListener('change', () => {
+          const rec = ensureMonth(state.currentMonth);
+          rec.grossIncomeBase = Math.max(0, Number(grossInput.value || 0));
+          if (rec.closed) rec.snapshot = buildMonthSnapshot(state.currentMonth);
+          saveState();
+          render();
+          showToast('Renda bruta atualizada');
+        });
+      }
+
+      document.querySelectorAll('.fixed-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const rec = ensureMonth(state.currentMonth);
+          rec.fixedCosts[inp.dataset.fixed] = Math.max(0, Number(inp.value || 0));
+          if (rec.closed) rec.snapshot = buildMonthSnapshot(state.currentMonth);
+          saveState();
+          render();
+          showToast('Fixo atualizado');
+        });
+      });
+
+      document.querySelectorAll('.donut-slice').forEach(slice => {
+        slice.addEventListener('click', () => {
+          const label = document.getElementById('donut-focus-label');
+          if (label) {
+            label.textContent = `${slice.dataset.cat}: ${slice.dataset.val} (${slice.dataset.pct})`;
+          }
+        });
+      });
+    }
+
+    function renderLancamentos() {
+      const rec = ensureMonth(state.currentMonth);
+      const filters = ['Todos', 'Supermercados', 'Delivery', 'Lazer', 'Combustível', 'Cartão de Crédito', 'Ganhos'];
+      const q = (state.searchQuery || '').toLowerCase().trim();
+
+      const filtered = (rec.transactions || []).filter(tx => {
+        if (state.txFilter === 'Ganhos' && tx.type !== 'income') return false;
+        if (state.txFilter !== 'Todos' && state.txFilter !== 'Ganhos') {
+          if (tx.type !== 'expense' || tx.category !== state.txFilter) return false;
+        }
+        if (q) {
+          const hay = `${tx.desc} ${tx.category} ${tx.paymentMethod || ''} ${tx.note || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="glass-card rounded-2xl px-3.5 py-2.5 text-[11px] text-emerald-100/85 flex items-center justify-between gap-2">
+          <span><strong>Anti-duplicidade:</strong> Supermercados, Delivery, Lazer e Combustível no <strong>Crédito</strong> vão para a aba <strong>Cartão</strong> sem dobrar gastos.</span>
+        </div>
+
+        <input id="tx-search" type="text" value="${state.searchQuery || ''}" placeholder="Buscar em ${formatMonthLabel(state.currentMonth)}..." class="w-full rounded-2xl bg-poupamais-card border border-emerald-800/70 px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        <div class="flex gap-1.5 overflow-x-auto pb-1">
+          ${filters.map(f => `
+            <button data-filter="${f}" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap ${state.txFilter === f ? 'bg-emerald-400 text-[#06100b]' : 'bg-poupamais-card text-emerald-100 border border-emerald-800/60'}">${f}</button>
+          `).join('')}
+        </div>
+        <div class="space-y-2">
+          ${filtered.length === 0
+            ? `<div class="glass-card rounded-2xl p-6 text-center text-xs text-emerald-200/70">Nenhum lançamento neste filtro. Toque em "Novo" para adicionar.</div>`
+            : filtered.map(tx => {
+                const isIncome = tx.type === 'income';
+                const syncedToCard = !isIncome && tx.paymentMethod === 'Crédito' && (tx.category === 'Cartão de Crédito' || CREDIT_SYNC_CATEGORIES.includes(tx.category));
+                return `
+                  <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isIncome ? 'bg-emerald-500/20 text-emerald-300' : 'bg-poupamais-surface text-emerald-100'}">${tx.category}</span>
+                        ${!isIncome && tx.paymentMethod ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${tx.paymentMethod === 'Crédito' ? 'bg-rose-500/20 text-rose-300' : 'bg-[#06100b] text-emerald-200/70'}">${tx.paymentMethod}</span>` : ''}
+                        ${syncedToCard ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">Na Fatura</span>` : ''}
+                      </div>
+                      <p class="text-sm font-bold text-white truncate mt-1">${tx.desc}</p>
+                      <p class="text-[10px] text-emerald-200/60 truncate">${tx.date}${tx.note ? ' • ' + tx.note : ''}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-sm font-extrabold ${isIncome ? 'text-emerald-300' : 'text-rose-300'}">${isIncome ? '+' : '-'}${formatBRL(tx.amount)}</span>
+                      <button data-delete-tx="${tx.id}" class="p-2 rounded-xl bg-[#06100b] text-emerald-200/60 hover:text-rose-300">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')
+          }
+        </div>
+      `;
+    }
+
+    function attachLancamentosEvents() {
+      const search = document.getElementById('tx-search');
+      if (search) {
+        search.addEventListener('input', () => {
+          state.searchQuery = search.value;
+          render();
+          const el = document.getElementById('tx-search');
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        });
+      }
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.txFilter = btn.dataset.filter; render(); });
+      });
+      document.querySelectorAll('[data-delete-tx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.deleteTx;
+          openConfirm('Excluir lançamento', 'Remover este lançamento do mês atual?', () => {
+            const rec = ensureMonth(state.currentMonth);
+            rec.transactions = rec.transactions.filter(t => t.id !== id);
+            if (rec.closed) rec.snapshot = buildMonthSnapshot(state.currentMonth);
+            saveState();
+            render();
+            showToast('Lançamento excluído');
+          });
+        });
+      });
+    }
+
+    function renderCartao() {
+      const m = computeMonthMetrics(state.currentMonth);
+      const rec = ensureMonth(state.currentMonth);
+      const creditItems = (rec.transactions || []).filter(
+        t => t.type === 'expense' && (t.category === 'Cartão de Crédito' || (CREDIT_SYNC_CATEGORIES.includes(t.category) && t.paymentMethod === 'Crédito'))
+      );
+
+      return `
+        <section class="glass-card rounded-3xl p-4 space-y-3">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-rose-300">Fatura Estimada • ${formatMonthLabel(m.monthKey)}</p>
+          <p class="text-3xl font-extrabold text-white">${formatBRL(m.estimatedInvoice)}</p>
+          <p class="text-[11px] text-emerald-200/70">Consolidado = Parcelas Fixas + Compras Diretas no Cartão + Crédito de Supermercados, Delivery, Lazer e Combustível (sem duplicar gastos).</p>
+          <div class="space-y-1.5 pt-2 border-t border-emerald-900/70 text-xs">
+            <div class="flex justify-between"><span>Parcelas Fixas</span><strong class="text-white">${formatBRL(m.fixedCard)}</strong></div>
+            <div class="flex justify-between"><span>Compras Diretas no Cartão</span><strong class="text-white">${formatBRL(m.directCard)}</strong></div>
+            <div class="flex justify-between"><span>Crédito em Outras Abas</span><strong class="text-emerald-300">${formatBRL(m.creditInOtherTabs)}</strong></div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 pt-1 text-[11px]">
+            <div class="bg-[#06100b]/80 rounded-xl px-2.5 py-1.5 border border-emerald-900/60 flex justify-between">
+              <span class="text-emerald-200/70">Supermercados</span>
+              <strong class="text-emerald-300">${formatBRL(m.creditBreakdown.Supermercados)}</strong>
+            </div>
+            <div class="bg-[#06100b]/80 rounded-xl px-2.5 py-1.5 border border-emerald-900/60 flex justify-between">
+              <span class="text-emerald-200/70">Delivery</span>
+              <strong class="text-orange-300">${formatBRL(m.creditBreakdown.Delivery)}</strong>
+            </div>
+            <div class="bg-[#06100b]/80 rounded-xl px-2.5 py-1.5 border border-emerald-900/60 flex justify-between">
+              <span class="text-emerald-200/70">Lazer</span>
+              <strong class="text-yellow-300">${formatBRL(m.creditBreakdown.Lazer)}</strong>
+            </div>
+            <div class="bg-[#06100b]/80 rounded-xl px-2.5 py-1.5 border border-emerald-900/60 flex justify-between">
+              <span class="text-emerald-200/70">Combustível</span>
+              <strong class="text-pink-300">${formatBRL(m.creditBreakdown.Combustível)}</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="text-xs font-bold text-emerald-200/80 px-1">Composição da Fatura (${creditItems.length})</h3>
+          ${creditItems.length === 0
+            ? `<div class="glass-card rounded-2xl p-5 text-center text-xs text-emerald-200/60">Sem compras no crédito neste mês.</div>`
+            : creditItems.map(i => `
+                <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-white truncate">${i.desc}</p>
+                    <p class="text-[10px] text-emerald-200/60">${i.category} • ${i.date}</p>
+                  </div>
+                  <span class="text-sm font-extrabold text-rose-300 ml-2">${formatBRL(i.amount)}</span>
+                </div>
+              `).join('')
+          }
+        </section>
+      `;
+    }
+
+    function attachCartaoEvents() {}
+
+    function renderInvestimentos() {
+      const m = computeMonthMetrics(state.currentMonth);
+      const classes = [
+        { key: 'fiis', title: 'FIIs (Fundos Imobiliários)' },
+        { key: 'tesouro', title: 'Tesouro Direto' },
+        { key: 'renda_fixa', title: 'Renda Fixa & Cofrinhos' }
+      ];
+
+      return `
+        <section class="glass-card rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] text-emerald-200/70">Patrimônio Acumulado (Persistente)</p>
+              <p class="text-2xl font-extrabold text-emerald-300">${formatBRL(m.totalPortfolio)}</p>
+            </div>
+            <button id="btn-add-inv" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-[#06100b] text-xs font-extrabold">+ Ativo</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-[#06100b]/80 rounded-xl p-2 border border-emerald-900/70">
+              <span class="text-[10px] text-emerald-200/60 block">Aplicado</span>
+              <strong class="text-white">${formatBRL(m.totalInvested)}</strong>
+            </div>
+            <div class="bg-[#06100b]/80 rounded-xl p-2 border border-emerald-900/70">
+              <span class="text-[10px] text-emerald-200/60 block">Proventos/Mês</span>
+              <strong class="text-emerald-300">${formatBRL(m.monthlyDividends)}</strong>
+            </div>
+          </div>
+        </section>
+
+        ${classes.map(cls => {
+          const items = (state.investments || []).filter(i => i.classType === cls.key);
+          const subtotal = items.reduce((s, i) => s + Number(i.current || 0), 0);
+          return `
+            <section class="space-y-2">
+              <div class="flex justify-between px-1 text-xs">
+                <h3 class="font-extrabold text-white">${cls.title}</h3>
+                <span class="font-bold text-emerald-300">${formatBRL(subtotal)}</span>
+              </div>
+              ${items.map(item => `
+                <button data-edit-inv="${item.id}" class="w-full text-left glass-card rounded-2xl p-3.5 flex items-center justify-between hover:border-emerald-400/50 transition">
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-white truncate">${item.name}</p>
+                    <p class="text-[10px] text-emerald-200/65 truncate">${item.meta || 'Ativo'} • Rend.: ${formatBRL(item.monthlyIncome)}/mês</p>
+                  </div>
+                  <div class="text-right ml-2 shrink-0">
+                    <p class="text-sm font-extrabold text-white">${formatBRL(item.current)}</p>
+                    <p class="text-[10px] text-emerald-300">Aplic.: ${formatBRL(item.invested)}</p>
+                  </div>
+                </button>
+              `).join('')}
+            </section>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function attachInvestimentosEvents() {
+      document.getElementById('btn-add-inv').addEventListener('click', () => openInvModal(null));
+      document.querySelectorAll('[data-edit-inv]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.investments.find(i => i.id === btn.dataset.editInv);
+          if (item) openInvModal(item);
+        });
+      });
+    }
+
+    function renderHistorico() {
+      const keys = Object.keys(state.months || {}).sort().reverse();
+      const series = keys.slice().reverse().map(k => {
+        const m = computeMonthMetrics(k);
+        const snap = m.snapshot;
+        const invByClass = (snap && snap.invByClass) ? snap.invByClass : m.invByClass;
+        return {
+          monthKey: k,
+          closed: m.closed,
+          hasSnapshot: !!snap,
+          bruto: snap ? Number(snap.bruto || 0) : m.grossTotal,
+          liquido: snap ? Number(snap.liquido || 0) : m.totalIncome,
+          gastos: snap ? Number(snap.gastos || 0) : m.totalExpenses,
+          investimento: snap ? Number(snap.investimento || 0) : m.totalPortfolio,
+          invByClass,
+          aporteMes: snap ? Number(snap.aporteMes || 0) : m.freeBalance,
+          taxaPoupanca: snap ? Number(snap.taxaPoupanca || 0) : m.savingsRate
+        };
+      });
+
+      const sumBruto = series.reduce((s, r) => s + r.bruto, 0);
+      const sumLiquido = series.reduce((s, r) => s + r.liquido, 0);
+      const sumGastos = series.reduce((s, r) => s + r.gastos, 0);
+      const latestInv = series.length ? series[series.length - 1].investimento : 0;
+      const maxVal = Math.max(1, ...series.flatMap(s => [s.bruto, s.liquido, s.gastos, s.investimento]));
+
+      return `
+        <section class="grid grid-cols-2 gap-2">
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] text-emerald-200/70">Bruto Acumulado</p>
+            <p class="text-sm font-extrabold text-emerald-200 mt-0.5">${formatBRL(sumBruto)}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] text-emerald-200/70">Líquido Acumulado</p>
+            <p class="text-sm font-extrabold text-emerald-300 mt-0.5">${formatBRL(sumLiquido)}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] text-emerald-200/70">Gastos Acumulados</p>
+            <p class="text-sm font-extrabold text-rose-300 mt-0.5">${formatBRL(sumGastos)}</p>
+          </div>
+          <div class="glass-card rounded-2xl p-3">
+            <p class="text-[10px] text-emerald-200/70">Último Investimento</p>
+            <p class="text-sm font-extrabold text-sky-300 mt-0.5">${formatBRL(latestInv)}</p>
+          </div>
+        </section>
+
+        <section class="glass-card rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-white">Evolução Multi-Mês</h2>
+              <p class="text-[10px] text-emerald-200/75">Bruto • Líquido • Gastos • Investimento & Instrumentos</p>
+            </div>
+            <span class="text-xs font-bold text-emerald-300 shrink-0">${keys.length} ${keys.length === 1 ? 'mês' : 'meses'}</span>
+          </div>
+
+          <!-- Legenda clara -->
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-emerald-100/80">
+            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-500/80 inline-block"></i>Bruto</span>
+            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></i>Líquido</span>
+            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-rose-400 inline-block"></i>Gastos</span>
+            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-sky-400 inline-block"></i>Investimento</span>
+          </div>
+
+          <div class="space-y-2.5">
+            ${series.map(s => {
+              const invTotal = Math.max(1, Number(s.invByClass.fiis || 0) + Number(s.invByClass.tesouro || 0) + Number(s.invByClass.renda_fixa || 0));
+              const fiisPct = (Number(s.invByClass.fiis || 0) / invTotal) * 100;
+              const tesPct = (Number(s.invByClass.tesouro || 0) / invTotal) * 100;
+              const rfPct = (Number(s.invByClass.renda_fixa || 0) / invTotal) * 100;
+
+              return `
+                <div class="bg-[#06100b]/85 rounded-2xl p-3 border border-emerald-900/70 space-y-1.5">
+                  <div class="flex justify-between items-center text-[11px]">
+                    <span class="font-bold text-white">${formatMonthLabel(s.monthKey)}</span>
+                    <span class="text-sky-300 font-bold">Inv.: ${formatBRL(s.investimento)}</span>
+                  </div>
+
+                  <div class="space-y-1 text-[10px]">
+                    <div class="flex justify-between text-emerald-200/80"><span>Bruto</span><strong>${formatBRL(s.bruto)}</strong></div>
+                    <div class="h-1.5 rounded-full bg-poupamais-surface overflow-hidden"><div class="h-full bg-emerald-500/80" style="width:${(s.bruto / maxVal * 100).toFixed(1)}%"></div></div>
+
+                    <div class="flex justify-between text-emerald-300"><span>Líquido</span><strong>${formatBRL(s.liquido)}</strong></div>
+                    <div class="h-1.5 rounded-full bg-poupamais-surface overflow-hidden"><div class="h-full bg-emerald-300" style="width:${(s.liquido / maxVal * 100).toFixed(1)}%"></div></div>
+
+                    <div class="flex justify-between text-rose-300"><span>Gastos</span><strong>${formatBRL(s.gastos)}</strong></div>
+                    <div class="h-1.5 rounded-full bg-poupamais-surface overflow-hidden"><div class="h-full bg-rose-400" style="width:${(s.gastos / maxVal * 100).toFixed(1)}%"></div></div>
+
+                    <div class="flex justify-between text-sky-300"><span>Investimento</span><strong>${formatBRL(s.investimento)}</strong></div>
+                    <div class="h-1.5 rounded-full bg-poupamais-surface overflow-hidden"><div class="h-full bg-sky-400" style="width:${(s.investimento / maxVal * 100).toFixed(1)}%"></div></div>
+                  </div>
+
+                  <!-- Barras de Instrumentos (FIIs, Tesouro, Renda Fixa) -->
+                  <div class="pt-1.5 border-t border-emerald-900/60 space-y-1">
+                    <div class="flex justify-between text-[9px] text-emerald-200/75">
+                      <span>Instrumentos: FIIs ${formatBRL(s.invByClass.fiis)} • Tesouro ${formatBRL(s.invByClass.tesouro)} • RF ${formatBRL(s.invByClass.renda_fixa)}</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-poupamais-surface overflow-hidden flex">
+                      <div class="h-full bg-emerald-400" style="width:${fiisPct.toFixed(1)}%" title="FIIs"></div>
+                      <div class="h-full bg-amber-400" style="width:${tesPct.toFixed(1)}%" title="Tesouro Direto"></div>
+                      <div class="h-full bg-sky-400" style="width:${rfPct.toFixed(1)}%" title="Renda Fixa / Cofrinhos"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="space-y-2.5">
+          <h3 class="text-xs font-bold text-emerald-200/80 px-1">Totais Salvos por Mês</h3>
+          ${series.slice().reverse().map(s => {
+            const isSelected = s.monthKey === state.currentMonth;
+            return `
+              <div class="glass-card rounded-2xl p-3.5 space-y-2.5 ${isSelected ? 'border-emerald-400' : ''}">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-sm font-extrabold text-white">${formatMonthLabel(s.monthKey)} <span class="text-[10px] text-emerald-300">(${s.monthKey})</span></p>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.closed ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">
+                      ${s.closed ? 'Arquivado / Salvo' : 'Prévia do Mês Aberto'}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button data-open-month="${s.monthKey}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${isSelected ? 'bg-emerald-400 text-[#06100b]' : 'bg-poupamais-surface text-emerald-200'}">
+                      ${isSelected ? 'Ativo' : 'Carregar'}
+                    </button>
+                    <button data-delete-month="${s.monthKey}" class="px-2 py-1.5 rounded-xl text-[11px] font-bold bg-[#06100b] text-rose-300 border border-rose-500/30" title="Excluir mês">✕</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5 text-xs">
+                  <div class="bg-[#06100b]/85 rounded-xl p-2 border border-emerald-900/70">
+                    <span class="text-[10px] text-emerald-200/60 block">Bruto</span>
+                    <strong class="text-emerald-200">${formatBRL(s.bruto)}</strong>
+                  </div>
+                  <div class="bg-[#06100b]/85 rounded-xl p-2 border border-emerald-900/70">
+                    <span class="text-[10px] text-emerald-200/60 block">Líquido</span>
+                    <strong class="text-emerald-300">${formatBRL(s.liquido)}</strong>
+                  </div>
+                  <div class="bg-[#06100b]/85 rounded-xl p-2 border border-emerald-900/70">
+                    <span class="text-[10px] text-emerald-200/60 block">Gastos</span>
+                    <strong class="text-rose-300">${formatBRL(s.gastos)}</strong>
+                  </div>
+                  <div class="bg-[#06100b]/85 rounded-xl p-2 border border-emerald-900/70">
+                    <span class="text-[10px] text-emerald-200/60 block">Investimento</span>
+                    <strong class="text-sky-300">${formatBRL(s.investimento)}</strong>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function attachHistoricoEvents() {
+      document.querySelectorAll('[data-open-month]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentMonth = btn.dataset.openMonth;
+          state.activeTab = 'resumo';
+          saveState();
+          render();
+          showToast(`Carregado ${formatMonthLabel(state.currentMonth)}`);
+        });
+      });
+
+      document.querySelectorAll('[data-delete-month]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.deleteMonth;
+          if (Object.keys(state.months).length <= 1) {
+            showToast('Mantenha ao menos 1 mês');
+            return;
+          }
+          openConfirm('Excluir mês do histórico', `Remover ${formatMonthLabel(key)} (${key}) do histórico?`, () => {
+            delete state.months[key];
+            if (state.currentMonth === key) {
+              state.currentMonth = Object.keys(state.months).sort().reverse()[0];
+            }
+            saveState();
+            render();
+            showToast('Mês removido');
+          });
+        });
+      });
+    }
+
+    // Modais & Ações de Mês
+    function openTxModal() {
+      document.getElementById('modal-tx-month').textContent = `Mês: ${formatMonthLabel(state.currentMonth)} (${state.currentMonth})`;
+      document.getElementById('tx-date').value = `${state.currentMonth}-${String(Math.min(28, new Date().getDate())).padStart(2, '0')}`;
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-desc').value = '';
+      document.getElementById('tx-note').value = '';
+      setTxType('expense');
+      document.getElementById('modal-tx').classList.remove('hidden');
+    }
+
+    function setTxType(type) {
+      currentTxType = type;
+      const bExp = document.getElementById('btn-type-expense');
+      const bInc = document.getElementById('btn-type-income');
+      const sel = document.getElementById('tx-category');
+      const payWrap = document.getElementById('tx-payment-wrap');
+
+      if (type === 'expense') {
+        bExp.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        bInc.className = 'py-2.5 rounded-xl text-xs font-extrabold text-emerald-200/60';
+        sel.innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+        payWrap.classList.remove('hidden');
+      } else {
+        bInc.className = 'py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        bExp.className = 'py-2.5 rounded-xl text-xs font-extrabold text-rose-200/50';
+        sel.innerHTML = INCOME_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+        payWrap.classList.add('hidden');
+      }
+    }
+
+    function openInvModal(item) {
+      const del = document.getElementById('btn-delete-inv');
+      if (item) {
+        document.getElementById('modal-inv-title').textContent = 'Editar Ativo';
+        document.getElementById('inv-id').value = item.id;
+        document.getElementById('inv-class').value = item.classType;
+        document.getElementById('inv-name').value = item.name;
+        document.getElementById('inv-meta').value = item.meta || '';
+        document.getElementById('inv-invested').value = item.invested;
+        document.getElementById('inv-current').value = item.current;
+        document.getElementById('inv-income').value = item.monthlyIncome || 0;
+        del.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-inv-title').textContent = 'Novo Investimento';
+        document.getElementById('inv-id').value = '';
+        document.getElementById('inv-class').value = 'fiis';
+        document.getElementById('inv-name').value = '';
+        document.getElementById('inv-meta').value = '';
+        document.getElementById('inv-invested').value = '';
+        document.getElementById('inv-current').value = '';
+        document.getElementById('inv-income').value = '0';
+        del.classList.add('hidden');
+      }
+      document.getElementById('modal-inv').classList.remove('hidden');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `poupamais-historico-${state.currentMonth}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exportado!');
+    }
+
+    function exportCSV() {
+      const keys = Object.keys(state.months || {}).sort();
+      const header = ['Mes', 'Status', 'Bruto', 'Liquido', 'Gastos', 'Investimento', 'FIIs', 'Tesouro', 'RendaFixa', 'AporteMes', 'TaxaPoupanca'];
+      const rows = keys.map(k => {
+        const m = computeMonthMetrics(k);
+        const snap = m.snapshot;
+        const invByClass = (snap && snap.invByClass) ? snap.invByClass : m.invByClass;
+        const bruto = snap ? snap.bruto : m.grossTotal;
+        const liquido = snap ? snap.liquido : m.totalIncome;
+        const gastos = snap ? snap.gastos : m.totalExpenses;
+        const inv = snap ? snap.investimento : m.totalPortfolio;
+        const aporte = snap ? snap.aporteMes : m.freeBalance;
+        const taxa = snap ? snap.taxaPoupanca : m.savingsRate;
+        return [
+          k,
+          m.closed ? 'Arquivado' : 'Aberto',
+          Number(bruto || 0).toFixed(2).replace('.', ','),
+          Number(liquido || 0).toFixed(2).replace('.', ','),
+          Number(gastos || 0).toFixed(2).replace('.', ','),
+          Number(inv || 0).toFixed(2).replace('.', ','),
+          Number(invByClass.fiis || 0).toFixed(2).replace('.', ','),
+          Number(invByClass.tesouro || 0).toFixed(2).replace('.', ','),
+          Number(invByClass.renda_fixa || 0).toFixed(2).replace('.', ','),
+          Number(aporte || 0).toFixed(2).replace('.', ','),
+          Number(taxa || 0).toFixed(1).replace('.', ',')
+        ];
+      });
+      const csv = [header.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `poupamais-historico-${state.currentMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV do histórico exportado!');
+    }
+
+    function initEvents() {
+      document.getElementById('app-icon-img').src = generateIconDataUri();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById('month-picker').addEventListener('change', e => {
+        if (!e.target.value) return;
+        state.currentMonth = e.target.value;
+        ensureMonth(state.currentMonth);
+        saveState();
+        render();
+        showToast(`Mês: ${formatMonthLabel(state.currentMonth)}`);
+      });
+
+      document.getElementById('btn-prev-month').addEventListener('click', () => {
+        state.currentMonth = shiftMonthKey(state.currentMonth, -1);
+        ensureMonth(state.currentMonth);
+        saveState();
+        render();
+      });
+
+      document.getElementById('btn-next-month').addEventListener('click', () => {
+        state.currentMonth = shiftMonthKey(state.currentMonth, 1);
+        ensureMonth(state.currentMonth);
+        saveState();
+        render();
+      });
+
+      document.getElementById('btn-copy-fixed').addEventListener('click', () => {
+        const currentRec = ensureMonth(state.currentMonth);
+        const nextKey = shiftMonthKey(state.currentMonth, 1);
+        const nextRec = ensureMonth(nextKey);
+        nextRec.fixedCosts = { ...currentRec.fixedCosts };
+        saveState();
+        showToast(`Fixos copiados para ${formatMonthLabel(nextKey)}!`);
+      });
+
+      document.getElementById('btn-archive-month').addEventListener('click', () => {
+        const rec = ensureMonth(state.currentMonth);
+        const nextClosed = !rec.closed;
+        openConfirm(
+          nextClosed ? 'Salvar & Arquivar Mês' : 'Reabrir Mês',
+          nextClosed
+            ? `Gravar snapshot de ${formatMonthLabel(state.currentMonth)} (Bruto, Líquido, Gastos e Investimento) no Histórico?`
+            : `Reabrir ${formatMonthLabel(state.currentMonth)} para edição?`,
+          () => {
+            rec.closed = nextClosed;
+            rec.closedAt = nextClosed ? new Date().toISOString().slice(0, 10) : null;
+            rec.snapshot = nextClosed ? buildMonthSnapshot(state.currentMonth) : rec.snapshot;
+            saveState();
+            render();
+            showToast(nextClosed ? 'Snapshot salvo no Histórico!' : 'Mês reaberto!');
+          }
+        );
+      });
+
+      document.getElementById('btn-fab').addEventListener('click', openTxModal);
+      document.getElementById('close-modal-tx').addEventListener('click', () => document.getElementById('modal-tx').classList.add('hidden'));
+      document.getElementById('btn-type-expense').addEventListener('click', () => setTxType('expense'));
+      document.getElementById('btn-type-income').addEventListener('click', () => setTxType('income'));
+
+      document.getElementById('form-tx').addEventListener('submit', e => {
+        e.preventDefault();
+        const rec = ensureMonth(state.currentMonth);
+        rec.transactions.unshift({
+          id: 'tx-' + Date.now(),
+          type: currentTxType,
+          date: document.getElementById('tx-date').value,
+          category: document.getElementById('tx-category').value,
+          desc: document.getElementById('tx-desc').value.trim(),
+          amount: Math.max(0.01, Number(document.getElementById('tx-amount').value || 0)),
+          paymentMethod: currentTxType === 'expense' ? document.getElementById('tx-payment').value : 'Pix',
+          note: document.getElementById('tx-note').value.trim()
+        });
+        if (rec.closed) rec.snapshot = buildMonthSnapshot(state.currentMonth);
+        saveState();
+        document.getElementById('modal-tx').classList.add('hidden');
+        render();
+        showToast('Salvo no mês!');
+      });
+
+      document.getElementById('close-modal-inv').addEventListener('click', () => document.getElementById('modal-inv').classList.add('hidden'));
+      document.getElementById('form-inv').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('inv-id').value;
+        const payload = {
+          id: id || 'inv-' + Date.now(),
+          classType: document.getElementById('inv-class').value,
+          name: document.getElementById('inv-name').value.trim(),
+          meta: document.getElementById('inv-meta').value.trim(),
+          invested: Math.max(0, Number(document.getElementById('inv-invested').value || 0)),
+          current: Math.max(0, Number(document.getElementById('inv-current').value || 0)),
+          monthlyIncome: Math.max(0, Number(document.getElementById('inv-income').value || 0))
+        };
+        if (id) state.investments = state.investments.map(i => (i.id === id ? payload : i));
+        else state.investments.push(payload);
+        saveState();
+        document.getElementById('modal-inv').classList.add('hidden');
+        render();
+        showToast('Carteira atualizada!');
+      });
+
+      document.getElementById('btn-delete-inv').addEventListener('click', () => {
+        const id = document.getElementById('inv-id').value;
+        openConfirm('Excluir ativo', 'Remover este ativo da carteira?', () => {
+          state.investments = state.investments.filter(i => i.id !== id);
+          saveState();
+          document.getElementById('modal-inv').classList.add('hidden');
+          render();
+          showToast('Ativo excluído');
+        });
+      });
+
+      document.getElementById('btn-open-backup').addEventListener('click', () => document.getElementById('modal-backup').classList.remove('hidden'));
+      document.getElementById('close-modal-backup').addEventListener('click', () => document.getElementById('modal-backup').classList.add('hidden'));
+      document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (!imported || typeof imported.months !== 'object') {
+              showToast('JSON incompatível');
+              return;
+            }
+            state = { ...createDefaultState(), ...imported };
+            saveState();
+            document.getElementById('modal-backup').classList.add('hidden');
+            render();
+            showToast('Histórico restaurado!');
+          } catch {
+            showToast('Erro ao ler JSON');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-install-help').addEventListener('click', () => document.getElementById('modal-install').classList.remove('hidden'));
+      document.getElementById('close-modal-install').addEventListener('click', () => document.getElementById('modal-install').classList.add('hidden'));
+
+      document.getElementById('confirm-cancel').addEventListener('click', () => {
+        document.getElementById('modal-confirm').classList.add('hidden');
+        confirmCallback = null;
+      });
+      document.getElementById('confirm-ok').addEventListener('click', () => {
+        document.getElementById('modal-confirm').classList.add('hidden');
+        if (typeof confirmCallback === 'function') confirmCallback();
+        confirmCallback = null;
+      });
+
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        const swCode = `
+          const CACHE = 'poupamais-cache-v1';
+          self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
+          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', e => {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      render();
+    });
+  </script>
+</body>
+</html>
