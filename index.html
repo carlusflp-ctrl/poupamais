@@ -437,7 +437,7 @@
           </button>
         </div>
 
-        <div id="agenteResposta" class="tx-item" style="display:block; white-space:pre-line; font-size:0.88rem; line-height:1.45;">
+        <div id="agenteResposta" class="tx-item" style="display:block; white-space:normal; font-size:0.88rem; line-height:1.45;">
           Toque em um atalho ou faça uma pergunta para analisar o mês atual.
         </div>
       </div>
@@ -1089,13 +1089,80 @@
       return linhas.join('\n');
     }
 
+    function escaparHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatarRespostaAgente(texto) {
+      const limpo = escaparHTML(texto).replace(/\r\n/g, '\n').trim();
+      if (!limpo) return 'Sem resposta no momento.';
+
+      const linhas = limpo.split('\n');
+      const html = [];
+      let emLista = false;
+
+      const fecharLista = () => {
+        if (emLista) {
+          html.push('</ul>');
+          emLista = false;
+        }
+      };
+
+      for (const linha of linhas) {
+        const t = linha.trim();
+        if (!t) {
+          fecharLista();
+          continue;
+        }
+
+        const headingMatch = t.match(/^#{1,6}\s+(.*)$/);
+        if (headingMatch) {
+          fecharLista();
+          const titulo = headingMatch[1].replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+          html.push(`<div style="font-weight:700; color:var(--accent-2); margin:10px 0 4px;">${titulo}</div>`);
+          continue;
+        }
+
+        const bulletMatch = t.match(/^[-*•]\s+(.*)$/);
+        if (bulletMatch) {
+          if (!emLista) {
+            html.push('<ul style="margin:6px 0 8px; padding-left:18px; display:grid; gap:4px;">');
+            emLista = true;
+          }
+          const item = bulletMatch[1].replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+          html.push(`<li>${item}</li>`);
+          continue;
+        }
+
+        fecharLista();
+        const paragrafo = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        html.push(`<p style="margin:0 0 6px;">${paragrafo}</p>`);
+      }
+
+      fecharLista();
+      return html.join('');
+    }
+
+    function renderizarRespostaAgente(texto) {
+      const saida = document.getElementById('agenteResposta');
+      if (!saida) return;
+      saida.dataset.rawText = String(texto || '');
+      saida.innerHTML = formatarRespostaAgente(texto);
+    }
+
     async function perguntarAgente(pergunta) {
       const saida = document.getElementById('agenteResposta');
       const ctx = montarContextoAgente();
+      saida.dataset.rawText = '';
       saida.textContent = 'Analisando seu mês...';
 
       if (!AGENTE_ENDPOINT_URL) {
-        saida.textContent = diagnosticoLocalFallback(ctx);
+        renderizarRespostaAgente(diagnosticoLocalFallback(ctx));
         return;
       }
 
@@ -1106,9 +1173,9 @@
           body: JSON.stringify({ prompt: pergunta, contexto: ctx })
         });
         const data = await res.json();
-        saida.textContent = data.resposta || data.erro || diagnosticoLocalFallback(ctx);
+        renderizarRespostaAgente(data.resposta || data.erro || diagnosticoLocalFallback(ctx));
       } catch (_) {
-        saida.textContent = diagnosticoLocalFallback(ctx);
+        renderizarRespostaAgente(diagnosticoLocalFallback(ctx));
       }
     }
 
@@ -1121,7 +1188,8 @@
     }
 
     function copiarResumoAgente() {
-      const texto = document.getElementById('agenteResposta')?.textContent || '';
+      const saida = document.getElementById('agenteResposta');
+      const texto = saida?.dataset.rawText || saida?.textContent || '';
       navigator.clipboard?.writeText(texto).catch(() => {});
     }
 
