@@ -408,6 +408,39 @@
           <div class="cat-breakdown" id="detalheCategorias"></div>
         </div>
       </div>
+
+      <div class="card" id="agenteCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div>
+            <div class="kpi-label">Agente Financeiro IA</div>
+            <strong>Diagnóstico &amp; Otimização de Salário</strong>
+          </div>
+          <button class="btn-ghost" type="button" onclick="copiarResumoAgente()">Copiar</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <button class="btn-ghost" type="button" onclick="perguntarAgente('Otimize meu salário, taxa de poupança e próximos aportes para a meta.')">
+            Otimizar salário
+          </button>
+          <button class="btn-ghost" type="button" onclick="perguntarAgente('Avalie o peso do cartão/fatura e onde cortar sem travar o mês.')">
+            Revisar fatura
+          </button>
+          <button class="btn-ghost" type="button" onclick="perguntarAgente('Monte um plano prático entre Reserva de Emergência, Tesouro Direto e FIIs.')">
+            Plano para a meta
+          </button>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="agentePergunta" placeholder="Ex.: Se eu cortar R$ 300 de delivery, antecipo a meta?" />
+          <button class="btn-primary" type="button" style="padding:10px 14px; white-space:nowrap;" onclick="enviarPerguntaAgente()">
+            Perguntar
+          </button>
+        </div>
+
+        <div id="agenteResposta" class="tx-item" style="display:block; white-space:pre-line; font-size:0.88rem; line-height:1.45;">
+          Toque em um atalho ou faça uma pergunta para analisar o mês atual.
+        </div>
+      </div>
     </section>
 
     <section id="tab-lancamentos" class="tab-content">
@@ -593,6 +626,7 @@
     const STORAGE_KEY = 'poupamais_v2_state';
     const BANCOS_KEY = 'poupamais_bancos_v1';
     const INVESTIMENTOS_KEY = 'poupamais_investimentos_v1';
+    const AGENTE_ENDPOINT_URL = 'https://poupamais-agente.carlus-flp.workers.dev';
 
     function carregarMeta() {
       const saved = parseFloat(localStorage.getItem(META_KEY));
@@ -1009,6 +1043,86 @@
         `;
         detalheEl.appendChild(row);
       }
+    }
+
+    function montarContextoAgente() {
+      const mesObj = state.meses[state.mesAtual] || { fechado: false, transacoes: [] };
+      const resumo = calcularResumo(mesObj.transacoes);
+      const prevKey = chaveMesAnterior(state.mesAtual);
+      const prevMes = state.meses[prevKey];
+      const prevArq = state.arquivos.find(a => a.mes === prevKey);
+
+      const liquidoAnterior = prevMes?.transacoes?.length
+        ? calcularResumo(prevMes.transacoes).liquido
+        : Number(prevArq?.liquido ?? ((prevArq?.bruto || 0) - (prevArq?.gastos || 0)));
+
+      const totalCartao = mesObj.transacoes
+        .filter(t => t.tipo === 'gasto' && (t.cartao || t.categoria === 'Cartão'))
+        .reduce((acc, t) => acc + (Number(t.valor) || 0), 0);
+
+      const totalCarteira = investimentos.reduce((acc, i) => acc + (Number(i.valor) || 0), 0);
+      const taxaPoupanca = resumo.bruto > 0 ? Number(((resumo.liquido / resumo.bruto) * 100).toFixed(1)) : 0;
+
+      return {
+        mes: state.mesAtual,
+        bruto: resumo.bruto,
+        gastos: resumo.gastos,
+        liquido: resumo.liquido,
+        investidoMes: resumo.investido,
+        liquidoAnterior,
+        totalCartao,
+        porCategoria: resumo.porCategoria,
+        totalCarteira,
+        metaValor,
+        faltamMeta: Math.max(0, metaValor - totalCarteira),
+        taxaPoupanca
+      };
+    }
+
+    function diagnosticoLocalFallback(ctx) {
+      const linhas = [
+        `Taxa de poupança: ${ctx.taxaPoupanca}% | Líquido atual: ${formatBRL(ctx.liquido)} (anterior: ${formatBRL(ctx.liquidoAnterior)})`,
+        `Cartão/Fatura: ${formatBRL(ctx.totalCartao)} | Carteira: ${formatBRL(ctx.totalCarteira)} / ${formatBRL(ctx.metaValor)}`
+      ];
+      if (ctx.bruto > 0 && ctx.taxaPoupanca < 20) linhas.push('Alerta: taxa abaixo de 20%; revise gastos variáveis antes de arquivar.');
+      if (ctx.liquido > 0 && ctx.investidoMes === 0) linhas.push('Dica: há sobra líquida, mas nenhum aporte lançado neste mês.');
+      return linhas.join('\n');
+    }
+
+    async function perguntarAgente(pergunta) {
+      const saida = document.getElementById('agenteResposta');
+      const ctx = montarContextoAgente();
+      saida.textContent = 'Analisando seu mês...';
+
+      if (!AGENTE_ENDPOINT_URL) {
+        saida.textContent = diagnosticoLocalFallback(ctx);
+        return;
+      }
+
+      try {
+        const res = await fetch(AGENTE_ENDPOINT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: pergunta, contexto: ctx })
+        });
+        const data = await res.json();
+        saida.textContent = data.resposta || data.erro || diagnosticoLocalFallback(ctx);
+      } catch (_) {
+        saida.textContent = diagnosticoLocalFallback(ctx);
+      }
+    }
+
+    function enviarPerguntaAgente() {
+      const input = document.getElementById('agentePergunta');
+      const texto = input.value.trim();
+      if (!texto) return;
+      input.value = '';
+      perguntarAgente(texto);
+    }
+
+    function copiarResumoAgente() {
+      const texto = document.getElementById('agenteResposta')?.textContent || '';
+      navigator.clipboard?.writeText(texto).catch(() => {});
     }
 
     function render() {
