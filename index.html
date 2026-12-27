@@ -105,6 +105,17 @@
     .text-green { color: var(--accent-2); }
     .text-red { color: var(--danger); }
 
+    .prev-month-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
     .meta-edit {
       display: flex;
       flex-wrap: wrap;
@@ -146,6 +157,26 @@
     }
 
     .chart-box { position: relative; height: 260px; }
+
+    .cat-breakdown {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+    }
+    .cat-left { display: flex; align-items: center; gap: 8px; }
+    .cat-dot { width: 10px; height: 10px; border-radius: 999px; flex: 0 0 auto; }
 
     form.form-grid {
       display: grid;
@@ -317,6 +348,14 @@
         </div>
       </div>
 
+      <div class="prev-month-card">
+        <div>
+          <div class="kpi-label">Líquido do Mês Anterior</div>
+          <small id="mesAnteriorRef" style="color:var(--muted);">—</small>
+        </div>
+        <strong class="kpi-value" style="margin:0; font-size:1.08rem;" id="kpiLiquidoAnterior">R$ 0,00</strong>
+      </div>
+
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div>
@@ -347,6 +386,7 @@
         <div class="card">
           <div class="kpi-label" style="margin-bottom:8px;">Gastos por Categoria (R$ e %)</div>
           <div class="chart-box"><canvas id="pieChart"></canvas></div>
+          <div class="cat-breakdown" id="detalheCategorias"></div>
         </div>
       </div>
     </section>
@@ -489,6 +529,12 @@
     function chaveMesAtual() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function chaveMesAnterior(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const dt = new Date(y, m - 2, 1);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
     }
 
     function carregarEstado() {
@@ -668,6 +714,26 @@
       return { bruto, gastos, investido, liquido: bruto - gastos, porCategoria };
     }
 
+    function renderLiquidoMesAnterior() {
+      const prevKey = chaveMesAnterior(state.mesAtual);
+      const prevMes = state.meses[prevKey];
+      const prevArq = state.arquivos.find(a => a.mes === prevKey);
+
+      let liquido = 0;
+      if (prevMes && Array.isArray(prevMes.transacoes) && prevMes.transacoes.length) {
+        liquido = calcularResumo(prevMes.transacoes).liquido;
+      } else if (prevArq) {
+        liquido = Number(prevArq.liquido) || (Number(prevArq.bruto) || 0) - (Number(prevArq.gastos) || 0);
+      }
+
+      const el = document.getElementById('kpiLiquidoAnterior');
+      el.textContent = formatBRL(liquido);
+      el.className = `kpi-value ${liquido >= 0 ? 'text-green' : 'text-red'}`;
+      el.style.margin = '0';
+      el.style.fontSize = '1.08rem';
+      document.getElementById('mesAnteriorRef').textContent = formatMesLabel(prevKey);
+    }
+
     function renderMeta() {
       const totalBancos = bancos.reduce((acc, b) => acc + (Number(b.saldo) || 0), 0);
       const acumuladoTx = Object.values(state.meses).reduce((acc, m) => {
@@ -736,7 +802,7 @@
         }
       });
 
-      const cats = Object.entries(resumo.porCategoria);
+      const cats = Object.entries(resumo.porCategoria).sort((a, b) => b[1] - a[1]);
       const totalCat = cats.reduce((a, [, v]) => a + v, 0);
       const pieCtx = document.getElementById('pieChart').getContext('2d');
       if (pieChart) pieChart.destroy();
@@ -774,6 +840,28 @@
           }
         }
       });
+
+      const detalheEl = document.getElementById('detalheCategorias');
+      detalheEl.innerHTML = '';
+      if (!hasData) {
+        detalheEl.innerHTML = '<small style="color:var(--muted);">Sem gastos categorizados neste mês.</small>';
+        return;
+      }
+
+      for (const [cat, val] of cats) {
+        const pct = ((val / totalCat) * 100).toFixed(1);
+        const cor = CORES_CATEGORIAS[cat] || '#94a3b8';
+        const row = document.createElement('div');
+        row.className = 'cat-row';
+        row.innerHTML = `
+          <div class="cat-left">
+            <span class="cat-dot" style="background:${cor};"></span>
+            <span>${cat}</span>
+          </div>
+          <strong>${formatBRL(val)} <span style="color:var(--muted); font-weight:500;">(${pct}%)</span></strong>
+        `;
+        detalheEl.appendChild(row);
+      }
     }
 
     function render() {
@@ -837,6 +925,7 @@
         arqList.appendChild(item);
       }
 
+      renderLiquidoMesAnterior();
       renderBancos();
       renderMeta();
       renderGraficos(resumo);
