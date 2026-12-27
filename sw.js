@@ -1,4 +1,4 @@
-const CACHE_NAME = 'poupamais-v5';
+const CACHE_NAME = 'poupamais-v6';
 const ASSETS = [
   './',
   './index.html',
